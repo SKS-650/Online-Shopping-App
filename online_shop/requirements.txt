@@ -1,0 +1,9 @@
+django-jazzmin
+python-decouple
+django-crispy-forms
+crispy-bootstrap5
+django-allauth
+django-filter
+whitenoise
+requests
+Pillow

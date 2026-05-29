@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+{% block title %}Checkout - ShopNepal{% endblock %}
+{% block content %}
+
+<h3 class="fw-bold mb-4">🛒 Checkout</h3>
+
+<form method="post">
+    {% csrf_token %}
+    <div class="row g-4">
+
+        <!-- Left: Address + Coupon -->
+        <div class="col-md-7">
+
+            <!-- Delivery Address -->
+            <div class="card shadow-sm border-0 mb-3">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0"><i class="bi bi-geo-alt"></i> Delivery Address</h5>
+                        <a href="{% url 'users:add_address' %}" class="btn btn-sm btn-outline-warning">
+                            + Add New
+                        </a>
+                    </div>
+
+                    {% if addresses %}
+                        {% for address in addresses %}
+                        <div class="form-check mb-3 border rounded p-3">
+                            <input class="form-check-input" type="radio" name="address_id"
+                                   value="{{ address.id }}" id="addr_{{ address.id }}"
+                                   {% if address.is_default or forloop.first %}checked{% endif %} required>
+                            <label class="form-check-label w-100" for="addr_{{ address.id }}">
+                                <div class="d-flex justify-content-between">
+                                    <strong>{{ address.full_name }}</strong>
+                                    <span class="badge bg-secondary">{{ address.get_address_type_display }}</span>
+                                </div>
+                                <div class="text-muted small mt-1">
+                                    {{ address.phone }}<br>
+                                    {{ address.street_address }}, {{ address.city }},
+                                    {{ address.state }}, {{ address.country }}
+                                </div>
+                            </label>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="alert alert-warning">
+                            You have no saved addresses.
+                            <a href="{% url 'users:add_address' %}">Add one now</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Coupon Code -->
+            <div class="card shadow-sm border-0 mb-3">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-tag"></i> Apply Coupon Code</h5>
+                    <div class="input-group">
+                        <input type="text" name="coupon_code" id="coupon_input"
+                               class="form-control" placeholder="Enter coupon code" value="">
+                        <button type="button" class="btn btn-outline-warning" onclick="applyCoupon()">
+                            Apply
+                        </button>
+                    </div>
+                    <small class="text-muted d-block mt-2">
+                        <i class="bi bi-info-circle"></i> Coupon codes will be applied at checkout
+                    </small>
+                    <div id="coupon_msg" class="mt-2 small"></div>
+                </div>
+            </div>
+
+            <!-- Order Notes -->
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-chat-left-text"></i> Order Notes (optional)</h5>
+                    <textarea name="notes" class="form-control" rows="3"
+                              placeholder="Any special instructions for your order..."></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Order Summary -->
+        <div class="col-md-5">
+            <div class="card shadow-sm border-0 sticky-top" style="top:80px;">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3">Order Summary</h5>
+
+                    {% for item in cart.items.all %}
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div class="d-flex align-items-center gap-2">
+                            {% if item.product.primary_image %}
+                            <img src="{{ item.product.primary_image.image.url }}"
+                                 style="width:45px;height:45px;object-fit:cover;" class="rounded">
+                            {% endif %}
+                            <div>
+                                <div class="small fw-semibold">{{ item.product.name|truncatechars:25 }}</div>
+                                <div class="text-muted" style="font-size:0.75rem;">Qty: {{ item.quantity }}</div>
+                            </div>
+                        </div>
+                        <span class="fw-bold small">Rs. {{ item.subtotal }}</span>
+                    </div>
+                    {% endfor %}
+
+                    <hr>
+                    <div class="d-flex justify-content-between text-muted small mb-1">
+                        <span>Subtotal</span>
+                        <span>Rs. {{ cart.total_price }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between text-muted small mb-1">
+                        <span>Shipping</span>
+                        <span>Rs. 100</span>
+                    </div>
+                    <div id="discount_row" class="d-flex justify-content-between text-success small mb-1" style="display:none!important;">
+                        <span>Discount</span>
+                        <span id="discount_amount">- Rs. 0</span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between fw-bold fs-5">
+                        <span>Total</span>
+                        <span id="total_display">Rs. {{ cart.total_price|add:100 }}</span>
+                    </div>
+
+                    <button type="submit" class="btn btn-warning w-100 fw-bold py-2 mt-3"
+                            {% if not addresses %}disabled{% endif %}>
+                        Confirm Order →
+                    </button>
+                    <a href="{% url 'cart:cart_detail' %}" class="btn btn-outline-secondary w-100 mt-2">
+                        ← Back to Cart
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+{% endblock %}
+{% block scripts %}
+<script>
+const subtotal = {{ cart.total_price }};
+const shipping = 100;
+
+function applyCoupon() {
+    const code = document.getElementById('coupon_input').value;
+    const msg = document.getElementById('coupon_msg');
+    if (!code) {
+        msg.innerHTML = '<span class="text-danger"><i class="bi bi-x-circle"></i> Please enter a coupon code.</span>';
+        return;
+    }
+    fetch("{% url 'coupons:apply_coupon' %}", {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'X-CSRFToken': '{{ csrf_token }}'
+        },
+        body: 'code=' + encodeURIComponent(code)
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            msg.innerHTML = '<span class="text-success"><i class="bi bi-check-circle"></i> Coupon applied! You save Rs. ' + data.discount + '</span>';
+            document.getElementById('discount_row').style.display = 'flex';
+            document.getElementById('discount_amount').textContent = '- Rs. ' + data.discount;
+            const total = subtotal - parseFloat(data.discount) + shipping;
+            document.getElementById('total_display').textContent = 'Rs. ' + total.toFixed(2);
+        } else {
+            msg.innerHTML = '<span class="text-danger"><i class="bi bi-x-circle"></i> ' + data.message + '</span>';
+        }
+    });
+}
+</script>
+{% endblock %}

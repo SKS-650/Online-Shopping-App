@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}My Orders - ShopNepal{% endblock %}
+{% block content %}
+
+<h3 class="fw-bold mb-4"><i class="bi bi-bag"></i> My Orders</h3>
+
+{% if orders %}
+<div class="card shadow-sm border-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Order #</th>
+                    <th>Date</th>
+                    <th>Items</th>
+                    <th>Total</th>
+                    <th>Payment</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td><strong>#{{ order.order_number }}</strong></td>
+                    <td class="text-muted small">{{ order.created_at|date:"M d, Y" }}</td>
+                    <td>{{ order.items.count }} item(s)</td>
+                    <td><strong>Rs. {{ order.total_amount }}</strong></td>
+                    <td>
+                        {% if order.payment %}
+                            {% if order.payment.status == 'completed' %}
+                                <span class="badge bg-success">Paid</span>
+                            {% elif order.payment.gateway == 'cod' %}
+                                <span class="badge bg-secondary">COD</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark">Pending</span>
+                            {% endif %}
+                        {% else %}
+                            <span class="badge bg-light text-muted">N/A</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if order.status == 'delivered' %}
+                            <span class="badge bg-success">Delivered</span>
+                        {% elif order.status == 'shipped' %}
+                            <span class="badge bg-info text-dark">Shipped</span>
+                        {% elif order.status == 'cancelled' %}
+                            <span class="badge bg-danger">Cancelled</span>
+                        {% elif order.status == 'confirmed' %}
+                            <span class="badge bg-primary">Confirmed</span>
+                        {% elif order.status == 'processing' %}
+                            <span class="badge bg-purple" style="background:#6f42c1">Processing</span>
+                        {% else %}
+                            <span class="badge bg-warning text-dark">Pending</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'orders:order_detail' order.order_number %}"
+                           class="btn btn-sm btn-outline-dark">
+                            <i class="bi bi-eye"></i> View
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="text-center py-5">
+    <i class="bi bi-bag-x display-1 text-muted"></i>
+    <h4 class="mt-3 text-muted">No orders yet</h4>
+    <p class="text-muted">Looks like you haven't ordered anything yet!</p>
+    <a href="{% url 'products:product_list' %}" class="btn btn-warning mt-2">
+        Start Shopping
+    </a>
+</div>
+{% endif %}
+
+{% endblock %}

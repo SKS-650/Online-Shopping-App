@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard - ShopNepal{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2 class="fw-bold">Admin Dashboard</h2>
+        <p class="text-muted">Overview of recent activity and inventory</p>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card p-3 mb-3">
+            <h6>Total Orders</h6>
+            <h3 class="fw-bold">{{ total_orders }}</h3>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card p-3 mb-3">
+            <h6>Total Revenue</h6>
+            <h3 class="fw-bold">Rs. {{ total_revenue }}</h3>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card p-3 mb-3">
+            <h6>Top Selling Products</h6>
+            <ul class="list-group list-group-flush">
+                {% for p in top_products %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    {{ p.product_name }}
+                    <span class="badge bg-primary rounded-pill">{{ p.sold }}</span>
+                </li>
+                {% empty %}
+                <li class="list-group-item">No sales yet</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card p-3 mb-3">
+            <h6>Recent Orders</h6>
+            <table class="table table-sm">
+                <thead>
+                    <tr>
+                        <th>Order #</th>
+                        <th>User</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in recent_orders %}
+                    <tr>
+                        <td>{{ order.order_number }}</td>
+                        <td>{{ order.user.get_full_name|default:order.user.email }}</td>
+                        <td>Rs. {{ order.total_amount }}</td>
+                        <td>{{ order.get_status_display }}</td>
+                        <td>{{ order.created_at|date:"M d, Y" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card p-3 mb-3">
+            <h6>Low Stock Products</h6>
+            <ul class="list-group list-group-flush">
+                {% for p in low_stock_products %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    {{ p.name }}
+                    <span class="badge bg-danger rounded-pill">{{ p.stock }}</span>
+                </li>
+                {% empty %}
+                <li class="list-group-item">All products healthy</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

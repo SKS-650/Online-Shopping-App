@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <!-- Images -->
+    <div class="col-md-5">
+        {% if product.primary_image %}
+        <img src="{{ product.primary_image.image.url }}" class="img-fluid rounded shadow" 
+             id="main-image" alt="{{ product.name }}">
+        {% endif %}
+        <div class="d-flex gap-2 mt-2 flex-wrap">
+            {% for img in product.images.all %}
+            <img src="{{ img.image.url }}" class="rounded border" style="width:70px;height:70px;object-fit:cover;cursor:pointer;"
+                 onclick="document.getElementById('main-image').src='{{ img.image.url }}'">
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Details -->
+    <div class="col-md-7">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'products:home' %}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'products:product_list' %}?category={{ product.category.slug }}">{{ product.category.name }}</a></li>
+                <li class="breadcrumb-item active">{{ product.name }}</li>
+            </ol>
+        </nav>
+        <h2 class="fw-bold">{{ product.name }}</h2>
+        <div class="mb-2">
+            {% for i in "12345" %}
+            <i class="bi bi-star{% if forloop.counter <= product.average_rating %}-fill text-warning{% else %} text-muted{% endif %}"></i>
+            {% endfor %}
+            <span class="text-muted">({{ product.reviews.count }} reviews)</span>
+        </div>
+
+        {% if product.discount_percent > 0 %}
+        <h3 class="text-danger fw-bold">Rs. {{ product.discounted_price }}</h3>
+        <p class="text-muted text-decoration-line-through">Rs. {{ product.price }} 
+            <span class="badge bg-danger">{{ product.discount_percent }}% OFF</span>
+        </p>
+        {% else %}
+        <h3 class="fw-bold">Rs. {{ product.price }}</h3>
+        {% endif %}
+
+        <p class="text-muted">SKU: {{ product.sku }}</p>
+        <p>{{ product.description }}</p>
+
+        {% if product.variants.exists %}
+        <div class="mb-3">
+            <label class="fw-bold">Select Variant:</label>
+            <select class="form-select" id="variant-select" name="variant_id">
+                <option value="">-- Select --</option>
+                {% for variant in product.variants.all %}
+                <option value="{{ variant.id }}">{{ variant.name }}: {{ variant.value }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        {% endif %}
+
+        {% if product.in_stock %}
+        <span class="badge bg-success mb-3">In Stock ({{ product.stock }} left)</span>
+        <div class="d-flex gap-3">
+            <form method="post" action="{% url 'cart:add_to_cart' product.id %}">
+                {% csrf_token %}
+                <input type="hidden" name="variant_id" id="variant_input">
+                <button type="submit" class="btn btn-warning btn-lg">
+                    <i class="bi bi-cart-plus"></i> Add to Cart
+                </button>
+            </form>
+            <a href="{% url 'wishlist:toggle' product.id %}" class="btn btn-outline-danger btn-lg">
+                <i class="bi bi-heart"></i> Wishlist
+            </a>
+        </div>
+        {% else %}
+        <span class="badge bg-danger fs-6">Out of Stock</span>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Reviews -->
+<div class="mt-5">
+    <h4 class="fw-bold border-bottom pb-2">Customer Reviews</h4>
+    {% for review in reviews %}
+    <div class="border rounded p-3 mb-3">
+        <div class="d-flex justify-content-between">
+            <strong>{{ review.user.get_full_name|default:review.user.email }}</strong>
+            <small class="text-muted">{{ review.created_at|date:"M d, Y" }}</small>
+        </div>
+        <div>
+            {% for i in "12345" %}
+            <i class="bi bi-star{% if forloop.counter <= review.rating %}-fill text-warning{% else %} text-muted{% endif %}"></i>
+            {% endfor %}
+        </div>
+        <p class="mt-1 mb-0">{{ review.comment }}</p>
+    </div>
+    {% empty %}
+    <p class="text-muted">No reviews yet. Be the first to review!</p>
+    {% endfor %}
+
+    {% if user.is_authenticated and not user_reviewed %}
+    <div class="card p-3 mt-3">
+        <h5>Write a Review</h5>
+        <form method="post" action="{% url 'products:add_review' product.slug %}">
+            {% csrf_token %}
+            <div class="mb-2">
+                <label class="form-label">Rating</label>
+                <select name="rating" class="form-select w-auto" required>
+                    <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+                    <option value="4">⭐⭐⭐⭐ Good</option>
+                    <option value="3">⭐⭐⭐ Average</option>
+                    <option value="2">⭐⭐ Poor</option>
+                    <option value="1">⭐ Terrible</option>
+                </select>
+            </div>
+            <div class="mb-2">
+                <textarea name="comment" class="form-control" rows="3" placeholder="Share your experience..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-warning">Submit Review</button>
+        </form>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Related Products -->
+{% if related %}
+<div class="mt-5">
+    <h4 class="fw-bold">Related Products</h4>
+    <div class="row row-cols-2 row-cols-md-4 g-3">
+        {% for product in related %}
+        {% include 'products/product_card.html' %}
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
+{% block scripts %}
+<script>
+document.getElementById('variant-select')?.addEventListener('change', function() {
+    document.getElementById('variant_input').value = this.value;
+});
+</script>
+{% endblock %}

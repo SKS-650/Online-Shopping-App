@@ -1,0 +1,34 @@
+{% load static %}
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Order Status Update</title>
+    <style>
+      body { font-family: Arial, sans-serif; color: #333; }
+      .container { max-width: 680px; margin: 0 auto; padding: 20px; }
+      .header { background: #7c3aed; color: #fff; padding: 20px; border-radius: 6px 6px 0 0; }
+      .content { border: 1px solid #eee; padding: 20px; }
+      .footer { margin-top: 20px; font-size: 13px; color: #666; }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h2>ShopNepal</h2>
+        <p>Order Status Update</p>
+      </div>
+      <div class="content">
+        <p>Hi {{ user.get_full_name|default:user.email }},</p>
+        <p>Your order <strong>#{{ order.order_number }}</strong> status has changed:</p>
+        <p><strong>From:</strong> {{ old_status }} &nbsp; <strong>To:</strong> {{ new_status }}</p>
+        <p>You can view the order details in your account.</p>
+        <div class="footer">
+          <p>If you have any questions, reply to this email or contact support@shopnepal.com</p>
+          <p>Thank you for shopping with ShopNepal.</p>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

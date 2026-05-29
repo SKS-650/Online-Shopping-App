@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% block title %}Payment - ShopNepal{% endblock %}
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h4 class="fw-bold text-center mb-1">
+                    <i class="bi bi-credit-card"></i> Choose Payment Method
+                </h4>
+                <p class="text-center text-muted mb-4">Order #{{ order.order_number }}</p>
+
+                <!-- Order Total -->
+                <div class="alert alert-warning text-center">
+                    <span class="fw-bold fs-5">Total: Rs. {{ order.total_amount }}</span>
+                </div>
+
+                <form method="post" id="payment-form">
+                    {% csrf_token %}
+
+                    <!-- eSewa -->
+                    <div class="form-check border rounded p-3 mb-3 payment-option" id="esewa-option">
+                        <input class="form-check-input" type="radio" name="payment_method"
+                               value="esewa" id="esewa"
+                               onchange="selectPayment('esewa', true)">
+                        <label class="form-check-label w-100 ms-2" for="esewa">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="bg-success rounded p-2 text-white fw-bold">eSewa</div>
+                                <div>
+                                    <div class="fw-bold">Pay with eSewa</div>
+                                    <small class="text-muted">Nepal's most popular digital wallet</small>
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+
+                    <!-- PhonePe -->
+                    <div class="form-check border rounded p-3 mb-3 payment-option" id="phonepe-option">
+                        <input class="form-check-input" type="radio" name="payment_method"
+                               value="phonepe" id="phonepe"
+                               onchange="selectPayment('phonepe', true)">
+                        <label class="form-check-label w-100 ms-2" for="phonepe">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="bg-info rounded p-2 text-white fw-bold">PhonePe</div>
+                                <div>
+                                    <div class="fw-bold">Pay with PhonePe</div>
+                                    <small class="text-muted">Pay using PhonePe digital wallet</small>
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+
+                    <!-- Cash on Delivery -->
+                    <div class="form-check border rounded p-3 mb-3 payment-option" id="cod-option">
+                        <input class="form-check-input" type="radio" name="payment_method"
+                               value="cod" id="cod"
+                               onchange="selectPayment('cod', true)">
+                        <label class="form-check-label w-100 ms-2" for="cod">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="bg-secondary rounded p-2 text-white">
+                                    <i class="bi bi-cash-coin fs-5"></i>
+                                </div>
+                                <div>
+                                    <div class="fw-bold">Cash on Delivery</div>
+                                    <small class="text-muted">Pay when your order arrives</small>
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn btn-warning w-100 fw-bold py-2 mt-2">
+                        <i class="bi bi-lock-fill"></i> Pay Securely →
+                    </button>
+                </form>
+
+                <p class="text-center text-muted small mt-3">
+                    <i class="bi bi-shield-check"></i> Your payment is 100% secure
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+{% block scripts %}
+<script>
+function selectPayment(method, submit=false) {
+    document.querySelectorAll('.payment-option').forEach(el => {
+        el.classList.remove('border-warning', 'bg-light');
+    });
+    const option = document.getElementById(method + '-option');
+    option.classList.add('border-warning', 'bg-light');
+    // check the corresponding radio
+    const radio = option.querySelector('input[type=radio]');
+    if (radio) radio.checked = true;
+    if (submit) {
+        document.getElementById('payment-form').submit();
+    }
+}
+// Highlight default on load without submitting
+selectPayment('esewa');
+</script>
+{% endblock %}

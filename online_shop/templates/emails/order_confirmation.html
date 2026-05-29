@@ -1,0 +1,76 @@
+{% load static %}
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Order Confirmation</title>
+    <style>
+      body { font-family: Arial, sans-serif; color: #333; }
+      .container { max-width: 680px; margin: 0 auto; padding: 20px; }
+      .header { background: #7c3aed; color: #fff; padding: 20px; border-radius: 6px 6px 0 0; }
+      .content { border: 1px solid #eee; padding: 20px; }
+      .items { width: 100%; border-collapse: collapse; margin-top: 10px; }
+      .items th, .items td { padding: 8px 10px; border-bottom: 1px solid #f1f1f1; }
+      .total { font-weight: bold; }
+      .footer { margin-top: 20px; font-size: 13px; color: #666; }
+      .btn { display: inline-block; background: #7c3aed; color: #fff; padding: 10px 16px; border-radius: 4px; text-decoration: none; }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h2>ShopNepal</h2>
+        <p>Order Confirmation</p>
+      </div>
+      <div class="content">
+        <p>Hi {{ user.get_full_name|default:user.email }},</p>
+        <p>Thanks for your order! Your order number is <strong>{{ order.order_number }}</strong>.</p>
+
+        <table class="items">
+          <thead>
+            <tr>
+              <th align="left">Item</th>
+              <th align="center">Qty</th>
+              <th align="right">Price</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for it in items %}
+            <tr>
+              <td>{{ it.product_name }}</td>
+              <td align="center">{{ it.quantity }}</td>
+              <td align="right">Rs. {{ it.price }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+          <tfoot>
+            <tr>
+              <td></td>
+              <td class="total">Subtotal</td>
+              <td align="right">Rs. {{ order.subtotal }}</td>
+            </tr>
+            <tr>
+              <td></td>
+              <td class="total">Shipping</td>
+              <td align="right">Rs. {{ order.shipping_cost }}</td>
+            </tr>
+            <tr>
+              <td></td>
+              <td class="total">Total</td>
+              <td align="right">Rs. {{ order.total_amount }}</td>
+            </tr>
+          </tfoot>
+        </table>
+
+        <p style="margin-top:16px;">You can view your order details in your account.</p>
+        <p><a class="btn" href="#">View Order</a></p>
+
+        <div class="footer">
+          <p>If you have any questions, reply to this email or contact support@shopnepal.com</p>
+          <p>Thank you for shopping with ShopNepal.</p>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

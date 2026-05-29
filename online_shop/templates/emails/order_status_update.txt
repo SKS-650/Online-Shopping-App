@@ -1,0 +1,10 @@
+Hi {{ user.get_full_name|default:user.email }},
+
+Your order #{{ order.order_number }} status changed from {{ old_status }} to {{ new_status }}.
+
+You can view your order in your account.
+
+If you have any questions, contact support@shopnepal.com
+
+Thanks,
+ShopNepal Team

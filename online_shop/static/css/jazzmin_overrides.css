@@ -1,0 +1,23 @@
+:root {
+    --bs-primary: #7c3aed;
+    --bs-purple: #7c3aed;
+}
+
+/* Basic overrides for Jazzmin/Bootstrap colors */
+.navbar, .navbar .navbar-brand, .jazzmin-brand {
+    background-color: #7c3aed !important;
+}
+
+.btn-primary, .btn-primary:focus, .btn-primary:hover {
+    background-color: #7c3aed !important;
+    border-color: #7c3aed !important;
+}
+
+a, .text-primary {
+    color: #7c3aed !important;
+}
+
+/* Adjust accent for badges and links inside admin */
+.badge-primary {
+    background-color: #7c3aed !important;
+}

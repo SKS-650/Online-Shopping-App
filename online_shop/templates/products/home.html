@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}ShopNepal - Home{% endblock %}
+{% block content %}
+
+<!-- Hero Section -->
+<div class="p-5 mb-4 bg-warning rounded-3 text-dark">
+    <div class="container-fluid py-3">
+        <h1 class="display-5 fw-bold">Welcome to ShopNepal 🛍️</h1>
+        <p class="col-md-8 fs-4">Discover amazing products at unbeatable prices. Shop now and enjoy fast delivery!</p>
+        <a href="{% url 'products:product_list' %}" class="btn btn-dark btn-lg">Shop Now →</a>
+    </div>
+</div>
+
+<!-- Categories -->
+{% if categories %}
+<h2 class="fw-bold mb-3">Shop by Category</h2>
+<div class="row row-cols-2 row-cols-md-4 g-3 mb-5">
+    {% for category in categories %}
+    <div class="col">
+        <a href="{% url 'products:product_list' %}?category={{ category.slug }}" class="text-decoration-none">
+            <div class="card h-100 text-center shadow-sm category-card">
+                {% if category.image %}
+                <img src="{{ category.image.url }}" class="card-img-top" style="height:120px;object-fit:cover;" alt="{{ category.name }}">
+                {% endif %}
+                <div class="card-body">
+                    <h6 class="card-title text-reset fw-bold">{{ category.name }}</h6>
+                </div>
+            </div>
+        </a>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Featured Products -->
+{% if featured %}
+<h2 class="fw-bold mb-3">⭐ Featured Products</h2>
+<div class="row row-cols-2 row-cols-md-4 g-3 mb-5">
+    {% for product in featured %}
+    {% include 'products/product_card.html' %}
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Latest Products -->
+{% if latest %}
+<h2 class="fw-bold mb-3">🆕 Latest Arrivals</h2>
+<div class="row row-cols-2 row-cols-md-4 g-3">
+    {% for product in latest %}
+    {% include 'products/product_card.html' %}
+    {% endfor %}
+</div>
+{% endif %}
+
+{% endblock %}

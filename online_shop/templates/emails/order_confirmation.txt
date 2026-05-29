@@ -1,0 +1,20 @@
+Hi {{ user.get_full_name|default:user.email }},
+
+Thank you for your order!
+
+Order Number: {{ order.order_number }}
+
+Items:
+{% for it in items %}- {{ it.quantity }} x {{ it.product_name }} - Rs. {{ it.price }}
+{% endfor %}
+
+Subtotal: Rs. {{ order.subtotal }}
+Shipping: Rs. {{ order.shipping_cost }}
+Total: Rs. {{ order.total_amount }}
+
+You can view your order in your account.
+
+If you have questions, reply to this email or contact support@shopnepal.com
+
+Thanks,
+ShopNepal Team
